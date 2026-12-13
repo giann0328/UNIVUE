@@ -1,0 +1,72 @@
+Set up the complete UNIVUE kiosk on this Raspberry Pi.
+
+Repository:
+https://github.com/giann0328/UNIVUE.git
+
+Requirements:
+
+1. First inspect the Raspberry Pi OS version, architecture, current username, desktop environment, network connection, and available GPIO support. Do not change network configuration.
+
+2. If /home/sulong/UNIVUE already exists, safely update it from the main branch. Otherwise clone the repository there.
+
+3. Read AGENTS.md and the project documentation before changing anything.
+
+4. Install only the required dependencies:
+   - Git
+   - Node.js 20 or newer and npm
+   - Python 3
+   - gpiozero
+   - python-escpos
+   - Chromium
+   Use a Python virtual environment if appropriate for this Raspberry Pi OS version.
+
+5. Run the complete automated test suite with:
+   npm test
+   Do not continue silently if tests fail. Diagnose and fix installation-related problems without changing the UNIVUE branding or main functions.
+
+6. Configure the local UNIVUE web server to run automatically at boot:
+   http://127.0.0.1:8080/
+
+7. Configure hardware/pi/univue_hardware_service.py as a systemd service that starts automatically and restarts after failure. It must bind only to:
+   http://127.0.0.1:8787
+
+8. Configure only the browser-safe Supabase publishable key for the hardware service. Read the existing Supabase URL and publishable key from the project configuration. Never use or request a service-role key.
+
+9. Preserve these BCM GPIO assignments unless the existing documentation says otherwise:
+   - Assistance button: GPIO 17
+   - Buzzer: GPIO 23
+   - Available LED: GPIO 22
+   - Low-stock LED: GPIO 27
+   - Out-of-stock LED: GPIO 24
+
+10. Configure Chromium kiosk mode to open this page automatically after the Raspberry Pi desktop starts:
+    http://127.0.0.1:8080/
+
+11. Disable Chromium session-restore prompts and screen blanking for kiosk use, but do not disable operating-system security or expose any service to the public network.
+
+12. Verify:
+    - Student interface opens.
+    - Supabase shows live connectivity.
+    - Stock checking works.
+    - Cart and checkout work.
+    - Physical assistance button creates a request.
+    - Staff dashboard receives the request.
+    - Repeating staff ring stops after “Assist customer”.
+    - Student screen shows “Assistance is on the way”.
+    - Unanswered assistance expires after five minutes.
+    - LEDs follow the stock thresholds.
+    - Printer service starts, but do not fail the whole kiosk if the printer is disconnected.
+
+13. Do not claim physical hardware is working unless it is actually tested. Give me a clear checklist for any button, LED, buzzer, or printer test that requires my physical action.
+
+14. At the end, report:
+    - Installed packages
+    - Project directory
+    - Created service files
+    - Service statuses
+    - Local kiosk URL
+    - Commands for viewing logs
+    - Commands for restarting the kiosk
+    - Any remaining manual hardware tests
+
+Do not ask me to paste passwords, private keys, Supabase service-role keys, PayMongo secret keys, GitHub tokens, or other secrets into chat or project files. If sudo requests my Raspberry Pi password, pause and let me enter it directly in the terminal.
