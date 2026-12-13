@@ -57,9 +57,24 @@ Requirements:
     - LEDs follow the stock thresholds.
     - Printer service starts, but do not fail the whole kiosk if the printer is disconnected.
 
-13. Do not claim physical hardware is working unless it is actually tested. Give me a clear checklist for any button, LED, buzzer, or printer test that requires my physical action.
+13. Configure the Xprinter XP-80 thermal printer completely:
+    - Confirm that the connected printer is ESC/POS compatible.
+    - Run lsusb and identify the printer's real hexadecimal Vendor ID and Product ID. Do not guess these values.
+    - Install the Raspberry Pi OS packages required for USB and browser printing, including libusb, PyUSB, and CUPS. Install python-escpos with its USB support in the project's Python virtual environment when possible.
+    - Configure UNIVUE_PRINTER_USB_VENDOR and UNIVUE_PRINTER_USB_PRODUCT for the hardware systemd service using the real IDs from lsusb.
+    - Create a narrowly scoped udev rule for only that Vendor ID and Product ID. Grant access through the standard lp group with mode 0660; do not use a world-writable 0666 rule.
+    - Ensure the hardware service runs as user sulong and that sulong belongs to the required printer group. Reload the udev rules and tell me when the USB printer must be unplugged and reconnected.
+    - Keep the direct automatic receipt path using python-escpos. It must not require a Windows printer driver.
+    - Install and enable CUPS only for Chromium's optional browser print dialog. Keep CUPS administration local and do not expose it publicly.
+    - Add or verify the XP-80 in CUPS using an appropriate generic raw/ESC-POS queue when supported, set 80 mm receipt paper, and avoid installing an untrusted third-party binary driver.
+    - Test both paths separately: a direct python-escpos test receipt and Chromium's optional Print receipt dialog.
+    - The test receipt must be centered, readable, use the correct 80 mm width, feed enough paper, and cut only if the connected model supports cutting.
+    - Do not print a real customer receipt or claim success until I confirm that paper is loaded and the printer is ready.
+    - If the printer is disconnected, UNIVUE ordering, stock, and assistance services must continue working normally.
 
-14. At the end, report:
+14. Do not claim physical hardware is working unless it is actually tested. Give me a clear checklist for any button, LED, buzzer, or printer test that requires my physical action.
+
+15. At the end, report:
     - Installed packages
     - Project directory
     - Created service files
@@ -67,6 +82,8 @@ Requirements:
     - Local kiosk URL
     - Commands for viewing logs
     - Commands for restarting the kiosk
+    - Detected printer name, Vendor ID, and Product ID
+    - Direct ESC/POS test result and CUPS test result
     - Any remaining manual hardware tests
 
 Do not ask me to paste passwords, private keys, Supabase service-role keys, PayMongo secret keys, GitHub tokens, or other secrets into chat or project files. If sudo requests my Raspberry Pi password, pause and let me enter it directly in the terminal.
